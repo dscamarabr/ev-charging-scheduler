@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { traduzirErro } from "../../lib/traduzirErro.js";
 import { AtivoBadge } from "../../components/StatusBadge.jsx";
+import { formatarHoras } from "../../lib/formatarDataHora.js";
 import NavBar from "../../components/NavBar.jsx";
 import Breadcrumb from "../../components/Breadcrumb.jsx";
 
@@ -82,21 +83,31 @@ export default function AdminPontos() {
               <strong>{p.nome}</strong>
               <AtivoBadge ativo={p.ativo} />
             </div>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 400, marginBottom: 12 }}>
-              Máx. diurno (min)
-              <input
-                type="number"
-                min="1"
-                defaultValue={p.duracao_maxima_minutos}
-                style={{ width: 90, height: 32 }}
-                onBlur={(e) => {
-                  const minutos = Number(e.target.value);
-                  if (minutos > 0 && minutos !== p.duracao_maxima_minutos) {
-                    atualizarDuracaoMaxima(p, minutos);
-                  }
-                }}
-              />
-            </label>
+            <div className="field" style={{ marginBottom: 12 }}>
+              Máx. diurno (horas)
+              {/* Mesmo padrão da tela de reservas: só os botões -/+, de meia
+                  em meia hora, guardando minutos internamente. */}
+              <div className="stepper">
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Diminuir duração máxima em 30 minutos"
+                  disabled={p.duracao_maxima_minutos <= 30}
+                  onClick={() => atualizarDuracaoMaxima(p, p.duracao_maxima_minutos - 30)}
+                >
+                  −
+                </button>
+                <span className="stepper-valor">{formatarHoras(p.duracao_maxima_minutos)}</span>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Aumentar duração máxima em 30 minutos"
+                  onClick={() => atualizarDuracaoMaxima(p, p.duracao_maxima_minutos + 30)}
+                >
+                  +
+                </button>
+              </div>
+            </div>
             <div className="row">
               <button onClick={() => alternarAtivo(p)} disabled={acaoEmAndamento === p.id} className="btn btn-secondary btn-sm">
                 {p.ativo ? "Desativar" : "Ativar"}

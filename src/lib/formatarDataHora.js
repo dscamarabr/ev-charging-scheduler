@@ -18,6 +18,15 @@ export function formatarHora(valor) {
   return new Date(valor).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
 
+// Duração/limites de reserva continuam guardados em minutos no banco (é o
+// que a RPC criar_reserva espera), mas as telas mostram/editam em horas, de
+// meia em meia hora — mais natural pra unidade e pro síndico do que minutos.
+export function formatarHoras(minutos) {
+  const horas = Math.round((minutos / 60) * 2) / 2; // sempre múltiplo de 0,5
+  const texto = Number.isInteger(horas) ? String(horas) : horas.toFixed(1).replace(".", ",");
+  return `${texto}h`;
+}
+
 // Chave "YYYY-MM-DD" no fuso local — usada só pra agrupar itens do mesmo
 // dia (comparação de string já ordena como data).
 export function chaveDia(valor) {

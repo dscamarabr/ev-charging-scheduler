@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { traduzirErro } from "../../lib/traduzirErro.js";
-import { formatarHora, rotuloDia } from "../../lib/formatarDataHora.js";
+import { formatarHora, formatarHoras, rotuloDia } from "../../lib/formatarDataHora.js";
 import NavBar from "../../components/NavBar.jsx";
 
 // Duração sugerida como ponto de partida no modal — o valor real é sempre
@@ -19,15 +19,6 @@ function inicioDoDia(offsetDias) {
 
 function formatarHHMM(d) {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-}
-
-// Duração continua guardada em minutos (é o que a RPC criar_reserva espera
-// e o que fica salvo em Reserva.fim_previsto), só a tela mostra/edita em
-// horas, de meia em meia hora — mais natural pra unidade do que minutos.
-function formatarHoras(minutos) {
-  const horas = Math.round((minutos / 60) * 2) / 2; // sempre múltiplo de 0,5
-  const texto = Number.isInteger(horas) ? String(horas) : horas.toFixed(1).replace(".", ",");
-  return `${texto}h`;
 }
 
 function rotuloDiaChip(offsetDias) {
