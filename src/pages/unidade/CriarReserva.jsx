@@ -21,6 +21,15 @@ function formatarHHMM(d) {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
+// Duração continua guardada em minutos (é o que a RPC criar_reserva espera
+// e o que fica salvo em Reserva.fim_previsto), só a tela mostra/edita em
+// horas, de meia em meia hora — mais natural pra unidade do que minutos.
+function formatarHoras(minutos) {
+  const horas = Math.round((minutos / 60) * 2) / 2; // sempre múltiplo de 0,5
+  const texto = Number.isInteger(horas) ? String(horas) : horas.toFixed(1).replace(".", ",");
+  return `${texto}h`;
+}
+
 function rotuloDiaChip(offsetDias) {
   if (offsetDias === 0) return "Hoje";
   if (offsetDias === 1) return "Amanhã";
@@ -422,7 +431,7 @@ export default function CriarReserva() {
     const duracaoFinal = Number(modalDuracao);
 
     const rotuloDiaMsg = rotuloDiaConfirmacao(diaOffset);
-    const mensagem = `Confirma reserva iniciando ${rotuloDiaMsg} às ${inicioReal.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}h com duração de ${duracaoFinal} minutos?`;
+    const mensagem = `Confirma reserva iniciando ${rotuloDiaMsg} às ${inicioReal.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}h com duração de ${formatarHoras(duracaoFinal)}?`;
 
     if (!confirm(mensagem)) return;
 
@@ -633,16 +642,37 @@ export default function CriarReserva() {
               </div>
 
               <div className="field">
-                Duração (minutos)
-                <input
-                  type="number"
-                  value={modalDuracao}
-                  onChange={(e) => setModalDuracao(e.target.value)}
-                  min={1}
-                  max={modalDuracaoMaxima ?? pontoSelecionado?.duracao_maxima_minutos}
-                />
+                Duração (horas)
+                {/* Sem digitação livre — só os botões, de meia em meia hora,
+                    pra garantir múltiplos de 0,5h e não depender das setinhas
+                    nativas do input number (que somem no teclado do celular). */}
+                <div className="stepper">
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label="Diminuir duração em 30 minutos"
+                    disabled={modalDuracao <= 30}
+                    onClick={() => setModalDuracao((d) => Math.max(30, d - 30))}
+                  >
+                    −
+                  </button>
+                  <span className="stepper-valor">{formatarHoras(modalDuracao)}</span>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label="Aumentar duração em 30 minutos"
+                    disabled={modalDuracao >= (modalDuracaoMaxima ?? pontoSelecionado?.duracao_maxima_minutos ?? 0)}
+                    onClick={() =>
+                      setModalDuracao((d) =>
+                        Math.min(modalDuracaoMaxima ?? pontoSelecionado?.duracao_maxima_minutos ?? 0, d + 30)
+                      )
+                    }
+                  >
+                    +
+                  </button>
+                </div>
                 {modalDuracaoMaxima != null && (
-                  <small>Máx. {modalDuracaoMaxima} min (considerando o fechamento e outras reservas)</small>
+                  <small>Máx. {formatarHoras(modalDuracaoMaxima)} (considerando o fechamento e outras reservas)</small>
                 )}
               </div>
 

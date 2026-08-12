@@ -906,6 +906,29 @@ label {
   cursor: not-allowed;
 }
 
+/* Controle de −/+ (ex.: duração da reserva) — substitui um input number
+   editável por dois botões, pra não depender das setinhas nativas do
+   navegador (que não aparecem no teclado numérico do celular). */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stepper .icon-btn {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.stepper-valor {
+  min-width: 48px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
 /* Versão preenchida (cor de marca) do icon-btn — usada em ações de
    destaque no cabeçalho, como "Nova Unidade" (casinha + "+"). */
 .icon-btn-primary {
