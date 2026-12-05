@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import RequireAuth from "./components/RequireAuth.jsx";
+import DialogoHost from "./components/DialogoHost.jsx";
 
 import Login from "./pages/unidade/Login.jsx";
 import AceitarConvite from "./pages/unidade/AceitarConvite.jsx";
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/admin/historico" element={<RequireAuth adminOnly><AdminHistorico /></RequireAuth>} />
         <Route path="/admin/estatistica" element={<RequireAuth adminOnly><Estatistica /></RequireAuth>} />
       </Routes>
+      <DialogoHost />
     </BrowserRouter>
   );
 }

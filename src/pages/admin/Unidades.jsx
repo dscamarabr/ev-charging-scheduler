@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { traduzirErro, extrairErroFuncao } from "../../lib/traduzirErro.js";
 import { compararNumero } from "../../lib/compararNumero.js";
+import { confirmar } from "../../lib/dialogos.js";
 import { AtivoBadge, MembroStatusBadge } from "../../components/StatusBadge.jsx";
 import NavBar from "../../components/NavBar.jsx";
 import Breadcrumb from "../../components/Breadcrumb.jsx";
@@ -81,7 +82,7 @@ export default function AdminUnidades() {
   }
 
   async function reenviarConvite(m) {
-    if (!confirm(`Reenviar convite para ${m.email}? Só funciona se essa conta nunca definiu senha.`)) return;
+    if (!(await confirmar(`Reenviar convite para ${m.email}? Só funciona se essa conta nunca definiu senha.`, { titulo: "Reenviar convite", confirmarTexto: "Reenviar" }))) return;
     setErro(null);
     setSucesso(null);
     setAcaoEmAndamento(m.id);
@@ -103,9 +104,10 @@ export default function AdminUnidades() {
 
   async function excluirUnidade(u) {
     if (
-      !confirm(
-        `Excluir a Unidade ${u.numero} e todos os seus moradores? Isso não pode ser desfeito. Só funciona se a unidade nunca tiver reserva ou alerta registrado — caso contrário, desative-a.`
-      )
+      !(await confirmar(
+        `Excluir a Unidade ${u.numero} e todos os seus moradores? Isso não pode ser desfeito. Só funciona se a unidade nunca tiver reserva ou alerta registrado — caso contrário, desative-a.`,
+        { titulo: "Excluir unidade", confirmarTexto: "Excluir", perigo: true }
+      ))
     )
       return;
     setErro(null);
@@ -130,7 +132,7 @@ export default function AdminUnidades() {
     const mensagem = novoValor
       ? `Tornar ${m.nome} administrador(a)? Vai passar a ter acesso completo ao painel administrativo.`
       : `Remover privilégio de administrador de ${m.nome}?`;
-    if (!confirm(mensagem)) return;
+    if (!(await confirmar(mensagem, { titulo: "Perfil de administrador" }))) return;
     setErro(null);
     setSucesso(null);
     setAcaoEmAndamento(m.id);
@@ -149,7 +151,7 @@ export default function AdminUnidades() {
   }
 
   async function removerMembro(m) {
-    if (!confirm(`Remover ${m.nome} (${m.email}) desta unidade? Isso não pode ser desfeito.`)) return;
+    if (!(await confirmar(`Remover ${m.nome} (${m.email}) desta unidade? Isso não pode ser desfeito.`, { titulo: "Remover morador", confirmarTexto: "Remover", perigo: true }))) return;
     setErro(null);
     setSucesso(null);
     setAcaoEmAndamento(m.id);

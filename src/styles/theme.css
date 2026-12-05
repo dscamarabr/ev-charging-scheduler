@@ -675,6 +675,11 @@ textarea:disabled {
   z-index: 100;
 }
 
+/* Diálogo de confirmação/aviso do app: acima do modal de horário. */
+.modal-overlay--topo {
+  z-index: 200;
+}
+
 .modal-card {
   background: var(--color-surface);
   border-radius: var(--radius);

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { traduzirErro } from "../../lib/traduzirErro.js";
+import { confirmar, avisar } from "../../lib/dialogos.js";
 import { formatarHora, formatarHoras, rotuloDia } from "../../lib/formatarDataHora.js";
 import NavBar from "../../components/NavBar.jsx";
 
@@ -351,7 +352,7 @@ export default function CriarReserva() {
 
   async function tocarSugestao(slot) {
     if (!pontoId) {
-      alert("Selecione um ponto de carregamento.");
+      await avisar("Selecione um ponto de carregamento.", { titulo: "Nova reserva" });
       return;
     }
     if (slot.chave === "noturna") {
@@ -359,7 +360,7 @@ export default function CriarReserva() {
       const mensagem = slot.agoraFixo
         ? `Confirma reserva noturna a partir de agora até 06:00 de ${rotuloDiaConfirmacao(1)}?`
         : `Confirma reserva iniciando ${rotuloDiaMsg} às 21:00h com duração de 540 minutos (21h às 06h do dia seguinte)?`;
-      if (!confirm(mensagem)) return;
+      if (!(await confirmar(mensagem, { titulo: "Confirmar reserva", confirmarTexto: "Reservar" }))) return;
       // Igual ao slot "Agora" diurno: recalcula o instante exato na hora de
       // confirmar (com 1 min de folga) em vez do horário já renderizado,
       // pra não cair no passado por causa do tempo do confirm() do
@@ -372,7 +373,7 @@ export default function CriarReserva() {
         p_duracao_minutos: null,
       });
       if (error) {
-        alert(traduzirErro(error.message));
+        await avisar(traduzirErro(error.message), { titulo: "Não foi possível reservar" });
         return;
       }
       navigate("/reservas");
@@ -409,7 +410,7 @@ export default function CriarReserva() {
 
   async function confirmarModal() {
     if (!modalAgoraFixo && (!modalInicio || modalNoPassado)) {
-      alert("Informe um horário de início válido.");
+      await avisar("Informe um horário de início válido.", { titulo: "Nova reserva" });
       return;
     }
 
@@ -424,7 +425,7 @@ export default function CriarReserva() {
     const rotuloDiaMsg = rotuloDiaConfirmacao(diaOffset);
     const mensagem = `Confirma reserva iniciando ${rotuloDiaMsg} às ${inicioReal.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}h com duração de ${formatarHoras(duracaoFinal)}?`;
 
-    if (!confirm(mensagem)) return;
+    if (!(await confirmar(mensagem, { titulo: "Confirmar reserva", confirmarTexto: "Reservar" }))) return;
 
     // A validação de RN-01, RN-02, RN-04, RN-05 e RF-14 acontece dentro
     // da RPC (ver supabase/migrations/0001_schema_inicial.sql) — o
@@ -437,7 +438,7 @@ export default function CriarReserva() {
     });
 
     if (error) {
-      alert(traduzirErro(error.message));
+      await avisar(traduzirErro(error.message), { titulo: "Não foi possível reservar" });
       return;
     }
     navigate("/reservas");

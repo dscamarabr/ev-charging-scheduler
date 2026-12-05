@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { traduzirErro } from "../../lib/traduzirErro.js";
 import { AtivoBadge } from "../../components/StatusBadge.jsx";
 import { formatarHoras } from "../../lib/formatarDataHora.js";
+import { confirmar } from "../../lib/dialogos.js";
 import NavBar from "../../components/NavBar.jsx";
 import Breadcrumb from "../../components/Breadcrumb.jsx";
 
@@ -38,7 +39,7 @@ export default function AdminPontos() {
   }
 
   async function excluirPonto(ponto) {
-    if (!confirm(`Excluir o ponto "${ponto.nome}"? Isso não pode ser desfeito.`)) return;
+    if (!(await confirmar(`Excluir o ponto "${ponto.nome}"? Isso não pode ser desfeito.`, { titulo: "Excluir ponto", confirmarTexto: "Excluir", perigo: true }))) return;
     setErro(null);
     setAcaoEmAndamento(ponto.id);
     try {

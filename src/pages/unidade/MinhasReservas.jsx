@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import { formatarHora, rotuloDia } from "../../lib/formatarDataHora.js";
 import { traduzirErro } from "../../lib/traduzirErro.js";
+import { confirmar, avisar } from "../../lib/dialogos.js";
 import { StatusBadge } from "../../components/StatusBadge.jsx";
 import NavBar from "../../components/NavBar.jsx";
 
@@ -71,13 +72,13 @@ export default function MinhasReservas() {
   }
 
   async function cancelar(id) {
-    if (!confirm("Cancelar esta reserva? Essa ação não pode ser desfeita.")) return;
+    if (!(await confirmar("Cancelar esta reserva? Essa ação não pode ser desfeita.", { titulo: "Cancelar reserva", confirmarTexto: "Cancelar reserva", perigo: true }))) return;
     await supabase.rpc("cancelar_reserva", { p_reserva_id: id });
     carregar();
   }
 
   async function liberar(id) {
-    if (!confirm("Liberar o ponto agora? Isso encerra sua reserva antes do horário previsto.")) return;
+    if (!(await confirmar("Liberar o ponto agora? Isso encerra sua reserva antes do horário previsto.", { titulo: "Liberar ponto", confirmarTexto: "Liberar agora" }))) return;
     await supabase.rpc("liberar_reserva", { p_reserva_id: id });
     carregar();
   }
@@ -101,17 +102,17 @@ export default function MinhasReservas() {
       if (!resp.ok && resp.status !== 400) {
         // 404 (function não está sendo servida), 401/403, 500 etc. — o
         // corpo pode nem ser JSON (ex.: página de erro do dev server).
-        alert(`Falha ao enviar (HTTP ${resp.status}). A Edge Function "alertas" está rodando? (supabase functions serve)`);
+        await avisar("Não foi possível enviar o alerta agora. Tente novamente em instantes.", { titulo: "Alerta" });
         return;
       }
 
       const json = await resp.json();
       // Sem isso, o clique não dava nenhum retorno visível — sucesso ou erro
       // (ex.: RN-09, "não há reserva atrasada") passavam despercebidos.
-      alert(json.error ? `Não foi possível enviar: ${json.error}` : json.mensagem ?? "Alerta enviado.");
+      await avisar(json.error ? `Não foi possível enviar: ${json.error}` : json.mensagem ?? "Alerta enviado.", { titulo: "Alerta" });
     } catch (err) {
       // fetch lança exceção se não conseguir nem conectar (function fora do ar)
-      alert(`Não foi possível conectar à Edge Function "alertas": ${traduzirErro(err.message)}`);
+      await avisar(`Não foi possível enviar o alerta agora: ${traduzirErro(err.message)}`, { titulo: "Alerta" });
     }
   }
 
