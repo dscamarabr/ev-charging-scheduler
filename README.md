@@ -35,6 +35,13 @@ reais do condomínio. Este guia propõe 3 ambientes:
 | **staging**  | projeto Supabase separado | deploy de preview (branch `staging`) | testar migrations e features antes de produção |
 | **produção** | projeto Supabase principal | deploy `main` | uso real pelo condomínio |
 
+> **Situação atual (dez/2026):** a produção roda numa VPS própria (Hostinger +
+> Coolify), com Supabase self-hosted e o frontend em nginx — frontend em
+> `https://reservas.slothcode.io`, API em `https://api-reservas.slothcode.io`.
+> Detalhes e passo a passo em [`deploy/GUIA_MIGRACAO_VPS.md`](deploy/GUIA_MIGRACAO_VPS.md).
+> As seções 3, 5 e 6 abaixo (Supabase Cloud + Vercel) descrevem o caminho
+> anterior e ficam como referência.
+
 ---
 
 ## 2. Ambiente de desenvolvimento local
@@ -160,9 +167,17 @@ permissão concedida.
 
 ---
 
-## 5. Hospedagem do frontend (Vercel — ajuste se usar Netlify)
+## 5. Hospedagem do frontend
 
-Para cada ambiente (staging e produção):
+**Produção (VPS/Coolify):** o frontend é buildado pelo `Dockerfile` da raiz
+(Node 22 → nginx, com `deploy/nginx.conf`: fallback de SPA e service worker
+sem cache). No Coolify: repositório `dscamarabr/ev-charging-scheduler`, branch
+`main`, build pack Dockerfile, porta 80, domínio `reservas.slothcode.io`,
+deploy automático a cada push. As variáveis `VITE_SUPABASE_URL`,
+`VITE_SUPABASE_ANON_KEY` e `VITE_VAPID_PUBLIC_KEY` são cadastradas como
+**Build Variables**.
+
+**Alternativa (Vercel/Netlify)** — para cada ambiente (staging e produção):
 
 1. Importe o repositório no Vercel.
 2. Configure a branch de produção (`main`) e a de preview (`staging`).
@@ -175,6 +190,11 @@ Para cada ambiente (staging e produção):
 ---
 
 ## 6. CI/CD (GitHub Actions)
+
+> Em produção (VPS), o deploy do frontend é feito pelo próprio Coolify a cada
+> push em `main`. As migrations **não** são aplicadas automaticamente: rode-as
+> manualmente no banco do Supabase self-hosted (ver `deploy/GUIA_MIGRACAO_VPS.md`,
+> passo 3). O trecho abaixo vale só para o caminho Supabase Cloud + Vercel.
 
 O workflow em `.github/workflows/deploy.yml` builda o frontend e aplica as
 migrations a cada push em `main` ou `staging`. Configure estes secrets em
@@ -233,10 +253,9 @@ src/
 
 Em ordem de prioridade prática:
 
-1. **Deploy real** — hoje tudo roda contra Supabase local (`127.0.0.1`); não
-   há projeto Supabase remoto configurado nem frontend hospedado. É pré-
-   requisito pra testar em celular (iOS só recebe push com o site instalado
-   via HTTPS, ver seção 4) — seguir seções 3, 5 e 6 deste README.
+1. ~~Deploy real~~ — **feito**: produção na VPS (ver `deploy/GUIA_MIGRACAO_VPS.md`).
+   Pendente apenas desligar o projeto Supabase Cloud e o projeto da Vercel
+   depois de alguns dias sem problemas.
 2. Testes automatizados — nenhum incluído; dado o escopo (uso interno de um
    condomínio, sem transação financeira no próprio app), baixa prioridade
    pra v1.
@@ -248,11 +267,9 @@ múltiplos membros (logins) por unidade, Web Push de ponta a ponta (RF-23,
 RF-24) — inscrição automática (ativa por padrão) + toggle em Perfil +
 envio real na Edge Function.
 
-> **Docs desatualizados**: o Modelo de Dados.docx (fora deste repo, pasta
-> irmã) ainda documenta `unidade` com `auth_user_id`/`email`/
-> `nome_responsavel` 1:1 — desde a migration 0010 isso virou a tabela
-> `membro_unidade` (N por unidade). Revisar aquele documento numa próxima
-> rodada.
+> **Documentação**: o Modelo de Dados (v1.3) e os manuais do Usuário (v1.3) e
+> do Síndico (v1.2) ficam fora deste repo, na pasta irmã. O Manual do Síndico
+> ainda não cita a mudança de duração em horas na tela de Pontos de Carregamento.
 
 ### 8.1 Padrões de UI estabelecidos ("padrão" do projeto)
 

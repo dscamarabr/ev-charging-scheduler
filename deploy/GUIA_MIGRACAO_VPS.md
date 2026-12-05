@@ -200,8 +200,8 @@ Coolify → serviço Supabase → `supabase-db` → Backups: diário 03:00 UTC, 
 
 ## Riscos conhecidos
 
-- **Versão do Postgres:** o stack self-hosted usa PG 15; a nuvem pode estar em 15 ou 17.
-  Nenhuma migration usa recurso exclusivo do 17, mas confirme que todas rodam (passo 3).
+- **Versão do Postgres:** o template atual do Coolify usa PG 17 (conferido na migração
+  de dez/2026; as 18 migrations rodaram sem erro). Confirme com `select version();`.
 - **Memória:** se o `free -h` ficar apertado, o serviço `supabase-analytics` (Logflare) é o
   mais pesado e pode ser desligado no compose (remova também as dependências dele).
 - **Edge runtime:** `VERIFY_JWT` vem `false` no template; as functions já validam o
